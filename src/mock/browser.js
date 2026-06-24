@@ -102,7 +102,8 @@ if (import.meta.env.DEV && isBrowser()) {
   else document.addEventListener("DOMContentLoaded", applyAssets);
 
   // 4) Helpers de teste pelo console (window.nui).
-  const send = (Action, Payload) => window.postMessage({ Action, Payload }, "*");
+  const send = (Action, Payload) =>
+    window.postMessage({ Action, Payload }, "*");
 
   // Ranges de exemplo p/ habilitar os componentes no menu.
   // Shape do Payload de "Open": [selecionados, ranges, bloqueados].

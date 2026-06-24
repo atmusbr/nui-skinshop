@@ -1,5 +1,10 @@
 <template>
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+  >
     <path
       fill="currentColor"
       d="m12,4.75c-4,0-7.25,3.25-7.25,7.25s3.25,7.25,7.25,7.25,7.25-3.25,7.25-7.25-3.25-7.25-7.25-7.25Zm3.75,7.75h-3.75c-.28,0-.5-.22-.5-.5v-3.75c0-.28.22-.5.5-.5s.5.22.5.5v3.25h3.25c.28,0,.5.22.5.5s-.22.5-.5.5Z"

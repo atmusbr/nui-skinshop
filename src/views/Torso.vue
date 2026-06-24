@@ -16,7 +16,9 @@ onMounted(() => settings.changeCamera("shirt"));
       code="arms"
     />
     <Item
-      v-if="!settings.block.includes('tshirt') && settings.checkExists('tshirt')"
+      v-if="
+        !settings.block.includes('tshirt') && settings.checkExists('tshirt')
+      "
       code="tshirt"
     />
     <Item

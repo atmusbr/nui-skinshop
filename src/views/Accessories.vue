@@ -29,7 +29,9 @@ onMounted(() => settings.changeCamera("clock"));
       code="accessory"
     />
     <Item
-      v-if="!settings.block.includes('decals') && settings.checkExists('decals')"
+      v-if="
+        !settings.block.includes('decals') && settings.checkExists('decals')
+      "
       code="decals"
     />
     <Item

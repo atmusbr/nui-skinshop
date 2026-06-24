@@ -26,7 +26,10 @@ const settings = useSettingsStore();
 useNuiEvent("Open", (payload) => {
   const [selected, ranges, block] = payload ?? [];
 
-  if (typeof selected === "object" && Object.values(selected ?? {}).length > 0) {
+  if (
+    typeof selected === "object" &&
+    Object.values(selected ?? {}).length > 0
+  ) {
     for (const [code, value] of Object.entries(selected)) {
       const c = settings.components.find((x) => x.code == code);
       if (c) c.selected = value;
@@ -84,7 +87,10 @@ onMounted(() => {
   <Transition name="fade">
     <div
       v-if="settings.display"
-      :class="['flex items-center h-full p-16', { 'bg-default': settings.shadow }]"
+      :class="[
+        'flex items-center h-full p-16',
+        { 'bg-default': settings.shadow },
+      ]"
       :style="settings.styles"
     >
       <!-- Brilhos/sombras decorativas de fundo -->
