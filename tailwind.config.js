@@ -36,7 +36,7 @@ export default {
       backgroundImage: {
         // Sombra/gradiente do fundo do menu (3 camadas, igual ao original).
         default:
-          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 60%), linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 60%), linear-gradient(to right, rgb(var(--from) / 0.25), rgb(var(--to) / 0) 60%)",
+          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 60%)",
         "shadow-circle":
           "radial-gradient(circle, rgb(var(--main)), rgb(var(--main) / 0) 75%)",
         "shadow-circle-grayscale":
