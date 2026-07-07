@@ -46,7 +46,10 @@ if (import.meta.env.DEV && isBrowser()) {
       console.log("[mock] Rotate", body);
       return {};
     },
-    HandsUp: () => ({}),
+    HandsUp: () => {
+      console.log("[mock] HandsUp");
+      return {}
+    },
     // Troca de peça: client devolveria [qtdTexturas, indiceItem|false].
     Update: (body) => {
       console.log("[mock] Update", body);

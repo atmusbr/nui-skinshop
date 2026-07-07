@@ -24,14 +24,15 @@ export default {
       colors: {
         main: "rgb(var(--main))",
         mainText: "rgb(var(--mainText))",
+        mainHover: "rgb(var(--mainHover))",
         from: "rgb(var(--from))",
         to: "rgb(var(--to))",
         "accept-letter": "rgb(var(--accept-letter))",
         "accept-background": "rgb(var(--accept-background))",
-        "accept-background-hover": "rgb(var(--accept-background-hover))",
+        "accept-backgroundHover": "rgb(var(--accept-backgroundHover))",
         "reject-letter": "rgb(var(--reject-letter))",
         "reject-background": "rgb(var(--reject-background))",
-        "reject-background-hover": "rgb(var(--reject-background-hover))",
+        "reject-backgroundHover": "rgb(var(--reject-backgroundHover))",
       },
       backgroundImage: {
         // Sombra/gradiente do fundo do menu (3 camadas, igual ao original).

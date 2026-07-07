@@ -18,6 +18,9 @@ import LegsLine from "@icons/LegsLine.vue";
 import Logo from "@icons/Logo.vue";
 import TorsoFill from "@icons/TorsoFill.vue";
 import TorsoLine from "@icons/TorsoLine.vue";
+import { useKeyboard } from "./composables/useKeyboard";
+import registerTheme from "./utils/registerTheme";
+import { theme } from "./stores/theme";
 
 const router = useRouter();
 const settings = useSettingsStore();
@@ -53,83 +56,87 @@ useNuiEvent("Open", (payload) => {
   settings.display = true;
 });
 
-const onKeydown = (event) => {
-  if (!settings.display) return;
-  switch (event.key) {
-    case "Escape":
-      settings.cancel();
-      break;
-    case "a":
-      settings.rotate("Left");
-      break;
-    case "d":
-      settings.rotate("Right");
-      break;
-    case "w":
-      settings.rotate("Top");
-      break;
-    case "s":
-      settings.rotate("Bottom");
-      break;
-    case "x":
-      settings.handsUp();
-      break;
-  }
-};
+useKeyboard("Escape", () => {
+  settings.cancel();
+});
+
+useKeyboard("W", () => {
+  settings.rotate("Top");
+});
+useKeyboard("A", () => {
+  settings.rotate("Left");
+});
+useKeyboard("S", () => {
+  settings.rotate("Bottom");
+});
+useKeyboard("D", () => {
+  settings.rotate("Right");
+});
+useKeyboard("X", () => {
+  settings.handsUp();
+});
 
 onMounted(() => {
-  settings.loadTheme();
-  document.addEventListener("keydown", onKeydown);
+  registerTheme({
+    main: {
+      rgb: true,
+      fromTo: true,
+      hover: true,
+      grayscaleCheck: true,
+      default: "#5865f2",
+    },
+    mainText: { rgb: true, default: "#ffffff" },
+    shadow: { variable: "shadow", default: true },
+    "accept-letter": { rgb: true, default: "#dcffe9" },
+    "accept-background": { rgb: true, hover: true, default: "#3fa466" },
+    "reject-letter": { rgb: true, default: "#ffe8e8" },
+    "reject-background": { rgb: true, hover: true, default: "#ad4443" },
+  });
 });
 </script>
 
 <template>
-  <Transition name="fade">
-    <div
-      v-if="settings.display"
-      :class="[
-        'flex items-center h-full p-16',
-        { 'bg-default': settings.shadow },
-      ]"
-      :style="settings.styles"
-    >
-      <!-- Brilhos/sombras decorativas de fundo -->
+  <div class="size-full flex items-center justify-center">
+    <Transition name="fade">
       <div
-        v-if="settings.shadow"
-        class="absolute top-0 left-0 w-full h-full z-0 opacity-50 pointer-events-none"
+        v-if="settings.display"
+        class="absolute z-0 top-0 left-0 size-full bg-default pointer-events-none"
       >
-        <Logo
-          :class="[
-            'absolute -top-[25rem] -left-[17.5rem] w-[50rem] h-[50rem] opacity-5',
-            settings.grayscale ? 'text-white' : 'text-main',
-          ]"
-        />
-        <div
-          :class="[
-            'absolute -top-[34.5rem] -left-[30rem] w-[60rem] h-[60rem] opacity-40',
-            settings.grayscale
-              ? 'bg-shadow-circle-grayscale'
-              : 'bg-shadow-circle',
-          ]"
-        ></div>
-        <Logo
-          :class="[
-            'absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]',
-            settings.grayscale ? 'text-white opacity-50' : 'text-main',
-          ]"
-        />
-        <div
-          :class="[
-            'absolute -top-[17.5rem] -left-[15.5rem] w-[60rem] h-[60rem] opacity-20',
-            settings.grayscale
-              ? 'bg-shadow-circle-grayscale'
-              : 'bg-shadow-circle',
-          ]"
-        ></div>
+        <div class="opacity-50">
+          <Logo
+            :class="[
+              'absolute -top-[25rem] -left-[17.5rem] w-[50rem] h-[50rem] opacity-5',
+              theme.grayscale ? 'text-white' : 'text-main',
+            ]"
+          />
+          <div
+            :class="[
+              'absolute -top-[34.5rem] -left-[30rem] w-[60rem] h-[60rem] opacity-40',
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle',
+            ]"
+          ></div>
+          <Logo
+            :class="[
+              'absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]',
+              theme.grayscale ? 'text-white opacity-50' : 'text-main',
+            ]"
+          />
+          <div
+            :class="[
+              'absolute -top-[17.5rem] -left-[15.5rem] w-[60rem] h-[60rem] opacity-20',
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle',
+            ]"
+          ></div>
+        </div>
       </div>
-
-      <!-- Atalhos de rotação (WASD + X) -->
+    </Transition>
+    <Transition name="fade">
       <div
+        v-if="settings.display"
         class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1"
       >
         <div class="flex items-center gap-2">
@@ -141,74 +148,71 @@ onMounted(() => {
         </div>
         <p class="drop-shadow-light text-sm tracking-[0.2em]">ROTACIONAR</p>
       </div>
+    </Transition>
+    <Transition name="fade-left">
+      <div
+        v-if="settings.display"
+        :class="[
+          'absolute z-10 top-1/2 -translate-y-1/2 left-16 w-96 py-16 flex flex-col gap-6 h-full overflow-hidden',
+          { 'pointer-events-none': settings.loading },
+        ]"
+      >
+        <div class="w-96 h-full flex flex-col items-stretch gap-7 relative">
+          <div class="flex items-center gap-4 mx-auto">
+            <ButtonCamera
+              v-if="settings.checkMenu(['hat', 'mask', 'glass', 'ear'])"
+              to="Head"
+              :line="HeadLine"
+              :fill="HeadFill"
+            />
+            <ButtonCamera
+              v-if="settings.checkMenu(['arms', 'tshirt', 'torso', 'vest'])"
+              to="Torso"
+              :line="TorsoLine"
+              :fill="TorsoFill"
+            />
+            <ButtonCamera
+              v-if="settings.checkMenu(['pants', 'shoes'])"
+              to="LowerBody"
+              :line="LegsLine"
+              :fill="LegsFill"
+            />
+            <ButtonCamera
+              v-if="
+                settings.checkMenu([
+                  'watch',
+                  'bracelet',
+                  'accessory',
+                  'decals',
+                  'backpack',
+                ])
+              "
+              to="Accessories"
+              :line="AccessoryLine"
+              :fill="AccessoryFill"
+            />
+          </div>
 
-      <!-- Painel principal -->
-      <div class="w-96 h-full flex flex-col items-stretch gap-7 relative">
-        <div class="flex items-center gap-4 mx-auto">
-          <ButtonCamera
-            v-if="settings.checkMenu(['hat', 'mask', 'glass', 'ear'])"
-            to="Head"
-            :line="HeadLine"
-            :fill="HeadFill"
-          />
-          <ButtonCamera
-            v-if="settings.checkMenu(['arms', 'tshirt', 'torso', 'vest'])"
-            to="Torso"
-            :line="TorsoLine"
-            :fill="TorsoFill"
-          />
-          <ButtonCamera
-            v-if="settings.checkMenu(['pants', 'shoes'])"
-            to="LowerBody"
-            :line="LegsLine"
-            :fill="LegsFill"
-          />
-          <ButtonCamera
-            v-if="
-              settings.checkMenu([
-                'watch',
-                'bracelet',
-                'accessory',
-                'decals',
-                'backpack',
-              ])
-            "
-            to="Accessories"
-            :line="AccessoryLine"
-            :fill="AccessoryFill"
-          />
-        </div>
+          <div class="flex-1">
+            <router-view />
+          </div>
 
-        <div class="flex-1">
-          <router-view />
-        </div>
-
-        <div class="flex items-stretch h-14 gap-6">
-          <button
-            class="flex-1 flex items-center justify-center font-medium relative rounded transition-colors tracking-widest text-reject-letter bg-reject-background hover:bg-reject-background-hover"
-            @click="settings.cancel"
-          >
-            Cancelar
-          </button>
-          <button
-            class="flex-1 flex items-center justify-center font-medium relative rounded transition-colors tracking-widest text-accept-letter bg-accept-background hover:bg-accept-background-hover"
-            @click="settings.save"
-          >
-            Salvar
-          </button>
+          <div class="flex items-stretch h-14 gap-6">
+            <button
+              class="flex-1 flex items-center justify-center font-medium relative rounded transition-colors tracking-widest text-reject-letter bg-reject-background hover:bg-reject-backgroundHover"
+              @click="settings.cancel"
+            >
+              Cancelar
+            </button>
+            <button
+              class="flex-1 flex items-center justify-center font-medium relative rounded transition-colors tracking-widest text-accept-letter bg-accept-background hover:bg-accept-backgroundHover"
+              @click="settings.save"
+            >
+              Salvar
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  </Transition>
+    </Transition>
+  </div>
 </template>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-</style>
