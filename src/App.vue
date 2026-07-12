@@ -15,7 +15,7 @@ import HeadFill from "@icons/HeadFill.vue";
 import HeadLine from "@icons/HeadLine.vue";
 import LegsFill from "@icons/LegsFill.vue";
 import LegsLine from "@icons/LegsLine.vue";
-import Logo from "@icons/Logo.vue";
+import Scribble from "@icons/Scribble.vue";
 import TorsoFill from "@icons/TorsoFill.vue";
 import TorsoLine from "@icons/TorsoLine.vue";
 import { useKeyboard } from "./composables/useKeyboard";
@@ -103,7 +103,7 @@ onMounted(() => {
         class="absolute z-0 top-0 left-0 size-full bg-default pointer-events-none"
       >
         <div class="opacity-50">
-          <Logo
+          <Scribble
             :class="[
               'absolute -top-[25rem] -left-[17.5rem] w-[50rem] h-[50rem] opacity-5',
               theme.grayscale ? 'text-white' : 'text-main',
@@ -117,7 +117,7 @@ onMounted(() => {
                 : 'bg-shadow-circle',
             ]"
           ></div>
-          <Logo
+          <Scribble
             :class="[
               'absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]',
               theme.grayscale ? 'text-white opacity-50' : 'text-main',
