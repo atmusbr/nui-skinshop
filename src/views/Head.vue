@@ -10,7 +10,6 @@ onMounted(() => settings.changeCamera("hat"));
 
 <template>
   <div class="flex flex-col items-stretch w-full gap-6">
-    <h1 class="font-extrabold text-2xl">Cabeça</h1>
     <Item
       v-if="!settings.block.includes('hat') && settings.checkExists('hat')"
       code="hat"

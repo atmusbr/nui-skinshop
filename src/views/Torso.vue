@@ -10,7 +10,6 @@ onMounted(() => settings.changeCamera("shirt"));
 
 <template>
   <div class="flex flex-col items-stretch w-full gap-6">
-    <h1 class="font-extrabold text-2xl">Torso</h1>
     <Item
       v-if="!settings.block.includes('arms') && settings.checkExists('arms')"
       code="arms"

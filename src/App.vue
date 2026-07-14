@@ -1,29 +1,56 @@
 <script setup>
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useSettingsStore } from "@stores/settings";
 import { useNuiEvent } from "@composables/useNuiEvent";
 
 // Componentes
 import ButtonCamera from "@components/ButtonCamera.vue";
-import KeyCap from "@components/KeyCap.vue";
 
 // Ícones
 import AccessoryFill from "@icons/AccessoryFill.vue";
-import AccessoryLine from "@icons/AccessoryLine.vue";
 import HeadFill from "@icons/HeadFill.vue";
-import HeadLine from "@icons/HeadLine.vue";
 import LegsFill from "@icons/LegsFill.vue";
-import LegsLine from "@icons/LegsLine.vue";
 import Scribble from "@icons/Scribble.vue";
 import TorsoFill from "@icons/TorsoFill.vue";
-import TorsoLine from "@icons/TorsoLine.vue";
 import { useKeyboard } from "./composables/useKeyboard";
 import registerTheme from "./utils/registerTheme";
 import { theme } from "./stores/theme";
 
 const router = useRouter();
 const settings = useSettingsStore();
+
+const menu = [
+  { code: "hat", icon: HeadFill },
+  { code: "mask", icon: HeadFill },
+  { code: "glass", icon: HeadFill },
+  { code: "ear", icon: HeadFill },
+  { code: "arms", icon: TorsoFill },
+  { code: "tshirt", icon: TorsoFill },
+  { code: "torso", icon: TorsoFill },
+  { code: "vest", icon: TorsoFill },
+  { code: "pants", icon: LegsFill },
+  { code: "shoes", icon: LegsFill },
+  { code: "watch", icon: AccessoryFill },
+  { code: "bracelet", icon: AccessoryFill },
+  { code: "accessory", icon: AccessoryFill },
+  { code: "decals", icon: AccessoryFill },
+  { code: "backpack", icon: AccessoryFill },
+];
+
+const visibleMenu = computed(() =>
+  menu
+    .map((entry) => ({
+      ...entry,
+      title:
+        settings.components.find((component) => component.code === entry.code)
+          ?.title || entry.code,
+    }))
+    .filter(
+      (entry) =>
+        !settings.block.includes(entry.code) && settings.checkExists(entry.code),
+    ),
+);
 
 // Abertura do menu vinda do client. Payload = [selecionados, ranges, bloqueados]
 useNuiEvent("Open", (payload) => {
@@ -45,15 +72,19 @@ useNuiEvent("Open", (payload) => {
       c.start = value.min;
       c.max = value.item;
       c.texture = value.texture;
+      c.images = value.images ?? null;
+      c.imageBase = value.imageBase ?? null;
     }
   }
 
-  settings.changeCamera("hat");
-  router.push({ name: "Head" });
-  if (block && typeof block === "object" && block.length > 0) {
-    settings.block = block;
-  }
+  settings.block = Array.isArray(block) ? block : [];
+  const firstCategory = visibleMenu.value[0];
+  if (firstCategory) router.push({ name: firstCategory.code });
   settings.display = true;
+});
+
+useNuiEvent("Close", () => {
+  settings.display = false;
 });
 
 useKeyboard("Escape", () => {
@@ -99,28 +130,16 @@ onMounted(() => {
   <div class="size-full flex items-center justify-center">
     <Transition name="fade">
       <div
-        v-if="settings.display"
+        v-if="settings.display && theme.shadow"
         class="absolute z-0 top-0 left-0 size-full bg-default pointer-events-none"
       >
         <div class="opacity-50">
-          <Scribble
-            :class="[
-              'absolute -top-[25rem] -left-[17.5rem] w-[50rem] h-[50rem] opacity-5',
-              theme.grayscale ? 'text-white' : 'text-main',
-            ]"
-          />
           <div
             :class="[
               'absolute -top-[34.5rem] -left-[30rem] w-[60rem] h-[60rem] opacity-40',
               theme.grayscale
                 ? 'bg-shadow-circle-grayscale'
                 : 'bg-shadow-circle',
-            ]"
-          ></div>
-          <Scribble
-            :class="[
-              'absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]',
-              theme.grayscale ? 'text-white opacity-50' : 'text-main',
             ]"
           />
           <div
@@ -130,88 +149,110 @@ onMounted(() => {
                 ? 'bg-shadow-circle-grayscale'
                 : 'bg-shadow-circle',
             ]"
-          ></div>
+          />
+          <Scribble
+            :class="[
+              'absolute -bottom-[14.5rem] -right-[12rem] w-[50rem] h-[50rem] opacity-5',
+              theme.grayscale ? 'text-white' : 'text-main',
+            ]"
+          />
+          <div
+            :class="[
+              'absolute -bottom-[15rem] -right-[8.25rem] w-[46rem] h-[45rem] opacity-40',
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle',
+            ]"
+          />
+          <Scribble
+            :class="[
+              'absolute -bottom-[12.5rem] -right-[5.75rem] w-[36rem] h-[35rem]',
+              theme.grayscale ? 'text-white opacity-50' : 'text-main',
+            ]"
+          />
+          <div
+            :class="[
+              'absolute -bottom-[20.5rem] -right-[17.5rem] w-[60rem] h-[60rem] opacity-20',
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle',
+            ]"
+          />
         </div>
       </div>
     </Transition>
-    <Transition name="fade">
+
+    <Transition name="fade-down">
       <div
         v-if="settings.display"
-        class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1"
+        class="absolute bottom-10 left-16 flex flex-col items-start gap-3"
       >
-        <div class="flex items-center gap-2">
-          <KeyCap>W</KeyCap>
-          <KeyCap>A</KeyCap>
-          <KeyCap>S</KeyCap>
-          <KeyCap>D</KeyCap>
-          <KeyCap>X</KeyCap>
+        <div class="px-2 flex items-center gap-6 font-extrabold drop-shadow-light">
+          <span>W</span>
+          <span>A</span>
+          <span>S</span>
+          <span>D</span>
+          <span>X</span>
         </div>
-        <p class="drop-shadow-light text-sm tracking-[0.2em]">ROTACIONAR</p>
+        <p class="drop-shadow-light text-sm tracking-[0.15em]">
+          ROTACIONAR · MÃOS AO ALTO
+        </p>
       </div>
     </Transition>
+
+    <Transition name="fade-down">
+      <div
+        v-if="settings.display"
+        class="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-stretch gap-4"
+      >
+        <div class="flex items-stretch gap-4">
+          <button
+            class="w-40 rounded-md p-4 transition-colors font-medium text-reject-letter bg-reject-background hover:bg-reject-backgroundHover"
+            @click="settings.cancel"
+          >
+            Cancelar
+          </button>
+          <button
+            class="w-40 rounded-md p-4 transition-colors font-medium text-accept-letter bg-accept-background hover:bg-accept-backgroundHover"
+            @click="settings.save"
+          >
+            Salvar
+          </button>
+        </div>
+      </div>
+    </Transition>
+
+    <Transition name="fade-right">
+      <div
+        v-if="settings.display"
+        class="absolute top-1/2 -translate-y-1/2 right-16 py-16 z-50 w-[28rem] h-full"
+      >
+        <div class="h-full relative">
+          <router-view v-slot="{ Component }">
+            <Transition name="fade-right">
+              <component
+                :is="Component"
+                :key="$route.name"
+                class="absolute top-1/2 -translate-y-1/2 left-0 w-full h-full max-h-full overflow-hidden pr-4"
+              />
+            </Transition>
+          </router-view>
+        </div>
+      </div>
+    </Transition>
+
     <Transition name="fade-left">
       <div
         v-if="settings.display"
-        :class="[
-          'absolute z-10 top-1/2 -translate-y-1/2 left-16 w-96 py-16 flex flex-col gap-6 h-full overflow-hidden',
-          { 'pointer-events-none': settings.loading },
-        ]"
+        class="absolute top-1/2 -translate-y-1/2 left-16 py-16 z-50 w-64 max-h-full flex flex-col items-start gap-3 overflow-y-auto scrollbar-hide"
       >
-        <div class="w-96 h-full flex flex-col items-stretch gap-7 relative">
-          <div class="flex items-center gap-4 mx-auto">
-            <ButtonCamera
-              v-if="settings.checkMenu(['hat', 'mask', 'glass', 'ear'])"
-              to="Head"
-              :line="HeadLine"
-              :fill="HeadFill"
-            />
-            <ButtonCamera
-              v-if="settings.checkMenu(['arms', 'tshirt', 'torso', 'vest'])"
-              to="Torso"
-              :line="TorsoLine"
-              :fill="TorsoFill"
-            />
-            <ButtonCamera
-              v-if="settings.checkMenu(['pants', 'shoes'])"
-              to="LowerBody"
-              :line="LegsLine"
-              :fill="LegsFill"
-            />
-            <ButtonCamera
-              v-if="
-                settings.checkMenu([
-                  'watch',
-                  'bracelet',
-                  'accessory',
-                  'decals',
-                  'backpack',
-                ])
-              "
-              to="Accessories"
-              :line="AccessoryLine"
-              :fill="AccessoryFill"
-            />
-          </div>
-
-          <div class="flex-1">
-            <router-view />
-          </div>
-
-          <div class="flex items-stretch h-14 gap-6">
-            <button
-              class="flex-1 flex items-center justify-center font-medium relative rounded transition-colors tracking-widest text-reject-letter bg-reject-background hover:bg-reject-backgroundHover"
-              @click="settings.cancel"
-            >
-              Cancelar
-            </button>
-            <button
-              class="flex-1 flex items-center justify-center font-medium relative rounded transition-colors tracking-widest text-accept-letter bg-accept-background hover:bg-accept-backgroundHover"
-              @click="settings.save"
-            >
-              Salvar
-            </button>
-          </div>
-        </div>
+        <ButtonCamera
+          v-for="entry in visibleMenu"
+          :key="entry.code"
+          :title="entry.title"
+          :to="entry.code"
+          :icon="entry.icon"
+        />
       </div>
     </Transition>
   </div>

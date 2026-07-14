@@ -35,9 +35,8 @@ export default {
         "reject-backgroundHover": "rgb(var(--reject-backgroundHover))",
       },
       backgroundImage: {
-        // Sombra/gradiente do fundo do menu (3 camadas, igual ao original).
         default:
-          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 60%)",
+          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.7)), transparent 20%, transparent 60%, rgb(var(--to) / var(--tw-bg-opacity, 0.9)))",
         "shadow-circle":
           "radial-gradient(circle, rgb(var(--main)), rgb(var(--main) / 0) 75%)",
         "shadow-circle-grayscale":

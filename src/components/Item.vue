@@ -2,6 +2,7 @@
 import { watch } from "vue";
 import { vMaska } from "maska/vue";
 import { useSettingsStore } from "@stores/settings";
+import { theme } from "@stores/theme";
 
 // Ícones
 import ChevronLeft from "@icons/ChevronLeft.vue";
@@ -72,29 +73,30 @@ watch(
 </script>
 
 <template>
-  <div class="flex items-stretch gap-6">
-    <div class="flex-1">
+  <div class="flex flex-col gap-3">
+    <h2 class="font-semibold text-lg drop-shadow-light">{{ item.title }}</h2>
+    <div>
       <div class="flex items-center justify-between text-white/50">
-        <p>{{ item.title }}</p>
+        <p>Modelo</p>
         <p class="text-sm">{{ item.max }}</p>
       </div>
       <div
-        class="mt-1 relative w-full h-14 flex items-stretch bg-from/40 rounded overflow-hidden"
+        class="mt-1 relative w-full h-14 flex items-stretch bg-from/50 rounded-md overflow-hidden"
       >
         <div
           :class="[
             'h-0.5 w-10 absolute bottom-2.5 left-1/2 -translate-x-1/2 opacity-20',
-            settings.grayscale ? 'bg-white' : 'bg-main',
+            theme.grayscale ? 'bg-white' : 'bg-main',
           ]"
         ></div>
         <button
           :class="[
             'w-12 flex items-center justify-center',
-            settings.grayscale ? 'text-white' : 'text-main',
+            theme.grayscale ? 'text-white' : 'text-main',
           ]"
           @click="decItem"
         >
-          <ChevronLeft class="w-4 h-4" />
+          <ChevronLeft class="w-6 h-6" />
         </button>
         <input
           type="text"
@@ -106,36 +108,36 @@ watch(
         <button
           :class="[
             'w-12 flex items-center justify-center',
-            settings.grayscale ? 'text-white' : 'text-main',
+            theme.grayscale ? 'text-white' : 'text-main',
           ]"
           @click="incItem"
         >
-          <ChevronRight class="w-4 h-4" />
+          <ChevronRight class="w-6 h-6" />
         </button>
       </div>
     </div>
-    <div class="flex-1">
+    <div>
       <div class="flex items-center justify-between text-white/50">
         <p>Textura</p>
         <p class="text-sm">{{ item.texture }}</p>
       </div>
       <div
-        class="mt-1 relative w-full h-14 flex items-stretch bg-from/40 rounded overflow-hidden"
+        class="mt-1 relative w-full h-14 flex items-stretch bg-from/50 rounded-md overflow-hidden"
       >
         <div
           :class="[
             'h-0.5 w-10 absolute bottom-2.5 left-1/2 -translate-x-1/2 opacity-20',
-            settings.grayscale ? 'bg-white' : 'bg-main',
+            theme.grayscale ? 'bg-white' : 'bg-main',
           ]"
         ></div>
         <button
           :class="[
             'w-12 flex items-center justify-center',
-            settings.grayscale ? 'text-white' : 'text-main',
+            theme.grayscale ? 'text-white' : 'text-main',
           ]"
           @click="decTexture"
         >
-          <ChevronLeft class="w-4 h-4" />
+          <ChevronLeft class="w-6 h-6" />
         </button>
         <input
           type="text"
@@ -147,11 +149,11 @@ watch(
         <button
           :class="[
             'w-12 flex items-center justify-center',
-            settings.grayscale ? 'text-white' : 'text-main',
+            theme.grayscale ? 'text-white' : 'text-main',
           ]"
           @click="incTexture"
         >
-          <ChevronRight class="w-4 h-4" />
+          <ChevronRight class="w-6 h-6" />
         </button>
       </div>
     </div>

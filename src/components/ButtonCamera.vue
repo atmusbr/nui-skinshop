@@ -1,33 +1,42 @@
 <script setup>
-import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { useSettingsStore } from "@stores/settings";
+import { theme } from "@stores/theme";
 
-const props = defineProps({
-  line: { required: true },
-  fill: { required: true },
+defineProps({
+  icon: { required: true },
   to: { required: true },
+  title: { required: true },
 });
 
 const route = useRoute();
-const settings = useSettingsStore();
-const active = computed(() => route.name == props.to);
 </script>
 
 <template>
   <router-link
     :to="{ name: to }"
-    :class="[
-      'w-16 h-16 min-w-16 min-h-16 rounded flex items-center justify-center relative transition-colors',
-      active
-        ? settings.grayscale
-          ? 'bg-white text-black'
-          : 'bg-main text-mainText'
-        : settings.grayscale
-          ? 'bg-from/40 text-white transition-colors hover:bg-white hover:text-black'
-          : 'bg-from/40 text-main transition-colors hover:bg-main hover:text-mainText',
-    ]"
+    class="flex items-center gap-2 group"
   >
-    <component :is="active ? fill : line" class="w-9 h-9" />
+    <div
+      :class="[
+        'size-10 min-w-10 rounded-md flex items-center justify-center transition-colors',
+        route.name == to
+          ? theme.grayscale
+            ? 'bg-white text-from'
+            : 'bg-main text-mainText'
+          : theme.grayscale
+            ? 'bg-from/50 text-white group-hover:bg-white group-hover:text-from'
+            : 'bg-from/50 text-main group-hover:bg-main group-hover:text-mainText',
+      ]"
+    >
+      <component :is="icon" class="size-6" />
+    </div>
+    <p
+      :class="[
+        'drop-shadow-light transition-colors',
+        { 'text-white/60 group-hover:text-white': route.name !== to },
+      ]"
+    >
+      {{ title }}
+    </p>
   </router-link>
 </template>

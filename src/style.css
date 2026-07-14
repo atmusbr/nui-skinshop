@@ -94,6 +94,25 @@ body {
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
 
+.scrollbar-custom-grayscale::-webkit-scrollbar,
+.scrollbar-custom::-webkit-scrollbar {
+  height: 0.25rem;
+  width: 0.25rem;
+}
+.scrollbar-custom-grayscale::-webkit-scrollbar-track,
+.scrollbar-custom::-webkit-scrollbar-track {
+  border-radius: 9999px;
+  background-color: rgb(var(--from) / 0.5);
+}
+.scrollbar-custom::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgb(var(--main));
+}
+.scrollbar-custom-grayscale::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgb(255 255 255);
+}
+
 .scrollbar-hide {
   scrollbar-width: none;
 }
@@ -125,6 +144,42 @@ body {
 .fade-left-enter-from,
 .fade-left-leave-to {
   --tw-translate-x: -100%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y))
+    rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y))
+    scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  opacity: 0;
+}
+
+/* Painel de opções (entra pela direita) */
+.fade-right-enter-active,
+.fade-right-leave-active {
+  transition-property: color, background-color, border-color,
+    text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter,
+    backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.5s;
+}
+.fade-right-enter-from,
+.fade-right-leave-to {
+  --tw-translate-x: 100%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y))
+    rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y))
+    scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  opacity: 0;
+}
+
+/* Controles inferiores (entram por baixo) */
+.fade-down-enter-active,
+.fade-down-leave-active {
+  transition-property: color, background-color, border-color,
+    text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter,
+    backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.5s;
+}
+.fade-down-enter-from,
+.fade-down-leave-to {
+  --tw-translate-y: 100%;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y))
     rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y))
     scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));

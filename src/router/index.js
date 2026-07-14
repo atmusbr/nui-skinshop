@@ -1,16 +1,30 @@
 import { createRouter, createWebHashHistory } from "vue-router";
+import Gallery from "@views/Gallery.vue";
 
-import Head from "@views/Head.vue";
-import Torso from "@views/Torso.vue";
-import LowerBody from "@views/LowerBody.vue";
-import Accessories from "@views/Accessories.vue";
-
-const routes = [
-  { path: "/", name: "Head", component: Head },
-  { path: "/Torso", name: "Torso", component: Torso },
-  { path: "/LowerBody", name: "LowerBody", component: LowerBody },
-  { path: "/Accessories", name: "Accessories", component: Accessories },
+const components = [
+  "hat",
+  "mask",
+  "glass",
+  "ear",
+  "arms",
+  "tshirt",
+  "torso",
+  "vest",
+  "pants",
+  "shoes",
+  "watch",
+  "bracelet",
+  "accessory",
+  "decals",
+  "backpack",
 ];
+
+const routes = components.map((code, index) => ({
+  path: index === 0 ? "/" : `/${code}`,
+  name: code,
+  component: Gallery,
+  props: { code },
+}));
 
 const router = createRouter({
   history: createWebHashHistory(),

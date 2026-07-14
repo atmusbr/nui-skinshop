@@ -48,12 +48,12 @@ if (import.meta.env.DEV && isBrowser()) {
     },
     HandsUp: () => {
       console.log("[mock] HandsUp");
-      return {}
+      return {};
     },
     // Troca de peça: client devolveria [qtdTexturas, indiceItem|false].
     Update: (body) => {
       console.log("[mock] Update", body);
-      return [0, false];
+      return [ranges[body.index]?.texture ?? 0, false];
     },
     Save: () => {
       console.log("[mock] Save");
@@ -127,6 +127,38 @@ if (import.meta.env.DEV && isBrowser()) {
     decals: { min: 0, item: 80, texture: 0 },
     backpack: { min: 0, item: 89, texture: 0 },
   };
+
+  // Thumbnails ilustrativas exclusivas do mock. No jogo, `images` pode ser um
+  // objeto { [modelo]: url } ou { [modelo]: [urlPorTextura] } enviado no Open.
+  const createMockThumbnail = (code, index) => {
+    const hue = (index * 19 + code.length * 31) % 360;
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="hsl(${hue} 22% 42%)"/>
+            <stop offset="1" stop-color="hsl(${hue} 28% 16%)"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="150" fill="url(#bg)"/>
+        <circle cx="60" cy="48" r="23" fill="rgba(255,255,255,.22)"/>
+        <path d="M21 142c3-39 17-61 39-61s36 22 39 61" fill="rgba(255,255,255,.18)"/>
+        <path d="M25 25h70" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+        <text x="8" y="17" fill="white" opacity=".7" font-family="Arial" font-size="8">${code.toUpperCase()}</text>
+        <text x="110" y="140" text-anchor="end" fill="white" font-family="Arial" font-size="12" font-weight="700">${index}</text>
+      </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  };
+
+  for (const [code, range] of Object.entries(ranges)) {
+    const count = Math.min(range.item - range.min + 1, 80);
+    range.images = Object.fromEntries(
+      Array.from({ length: count }, (_, offset) => {
+        const model = range.min + offset;
+        return [model, createMockThumbnail(code, model)];
+      }),
+    );
+  }
 
   window.nui = {
     send,
