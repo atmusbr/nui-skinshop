@@ -9,6 +9,7 @@ export const useSettingsStore = defineStore("settings", {
   state: () => ({
     display: false,
     camera: "hat",
+    pedModel: "mp_m_freemode_01",
     block: [],
     components: [
       {

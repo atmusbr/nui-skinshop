@@ -97,9 +97,15 @@ const visibleMenu = computed(() =>
     ),
 );
 
-// Abertura do menu vinda do client. Payload = [selecionados, ranges, bloqueados]
+// Payload = [selecionados, ranges, bloqueados, pedModel]
 useNuiEvent("Open", (payload) => {
-  const [selected, ranges, block] = payload ?? [];
+  const [selected, ranges, block, pedModel] = payload ?? [];
+
+  settings.pedModel = ["mp_m_freemode_01", "mp_f_freemode_01"].includes(
+    pedModel,
+  )
+    ? pedModel
+    : "mp_m_freemode_01";
 
   if (
     typeof selected === "object" &&

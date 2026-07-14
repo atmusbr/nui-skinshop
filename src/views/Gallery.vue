@@ -11,10 +11,6 @@ import { useKeyboard } from "@composables/useKeyboard";
 import { useSettingsStore } from "@stores/settings";
 import { theme } from "@stores/theme";
 
-import AccessoryFill from "@icons/AccessoryFill.vue";
-import HeadFill from "@icons/HeadFill.vue";
-import LegsFill from "@icons/LegsFill.vue";
-import TorsoFill from "@icons/TorsoFill.vue";
 import ChevronLeft from "@icons/ChevronLeft.vue";
 import ChevronRight from "@icons/ChevronRight.vue";
 
@@ -50,24 +46,6 @@ const cameraByCode = {
   accessory: "clock",
   decals: "clock",
   backpack: "clock",
-};
-
-const iconByCode = {
-  hat: HeadFill,
-  mask: HeadFill,
-  glass: HeadFill,
-  ear: HeadFill,
-  arms: TorsoFill,
-  tshirt: TorsoFill,
-  torso: TorsoFill,
-  vest: TorsoFill,
-  pants: LegsFill,
-  shoes: LegsFill,
-  watch: AccessoryFill,
-  bracelet: AccessoryFill,
-  accessory: AccessoryFill,
-  decals: AccessoryFill,
-  backpack: AccessoryFill,
 };
 
 const item = computed(() =>
@@ -128,8 +106,6 @@ const textureMax = computed(() =>
   Math.max(0, Number(item.value?.texture) || 0),
 );
 
-const categoryIcon = computed(() => iconByCode[props.code] || AccessoryFill);
-
 const imageFor = (model, texture = 0) => {
   const component = item.value;
   if (!component) return null;
@@ -138,10 +114,11 @@ const imageFor = (model, texture = 0) => {
   if (Array.isArray(source)) return source[texture] || source[0] || null;
   if (typeof source === "string") return source;
 
-  if (component.imageBase) {
-    return `${String(component.imageBase).replace(/\/$/, "")}/${model}_${texture}.webp`;
-  }
-  return null;
+  const imageBase = component.imageBase
+    ? String(component.imageBase).replace(/\/$/, "")
+    : `./images/${settings.pedModel}/${props.code}`;
+
+  return `${imageBase}/${model}.png`;
 };
 
 const isImageAvailable = (url) => url && !failedImages.value.has(url);
@@ -323,7 +300,6 @@ onBeforeUnmount(() => {
             ]"
             @click="selectModel(model)"
           >
-      >
         <img
           v-if="
             isImageAvailable(
@@ -342,19 +318,6 @@ onBeforeUnmount(() => {
             )
           "
         />
-        <div
-          v-else
-          class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-white/5 to-from/80"
-        >
-          <component
-            :is="categoryIcon"
-            :class="[
-              'size-10 opacity-30',
-              theme.grayscale ? 'text-white' : 'text-main',
-            ]"
-          />
-        </div>
-
         <div
           class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/90 to-transparent"
         />
