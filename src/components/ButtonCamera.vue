@@ -1,6 +1,7 @@
 <script setup>
 import { useRoute } from "vue-router";
 import { theme } from "@stores/theme";
+import vTooltip from "@directives/tooltip";
 
 defineProps({
   icon: { required: true },
@@ -13,12 +14,14 @@ const route = useRoute();
 
 <template>
   <router-link
+    v-tooltip="title"
     :to="{ name: to }"
-    class="flex items-center gap-2 group"
+    :aria-label="title"
+    class="group"
   >
     <div
       :class="[
-        'size-10 min-w-10 rounded-md flex items-center justify-center transition-colors',
+        'size-12 min-w-12 rounded-md flex items-center justify-center transition-colors',
         route.name == to
           ? theme.grayscale
             ? 'bg-white text-from'
@@ -28,15 +31,7 @@ const route = useRoute();
             : 'bg-from/50 text-main group-hover:bg-main group-hover:text-mainText',
       ]"
     >
-      <component :is="icon" class="size-6" />
+      <component :is="icon" class="size-7" />
     </div>
-    <p
-      :class="[
-        'drop-shadow-light transition-colors',
-        { 'text-white/60 group-hover:text-white': route.name !== to },
-      ]"
-    >
-      {{ title }}
-    </p>
   </router-link>
 </template>
