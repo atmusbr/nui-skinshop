@@ -1,5 +1,12 @@
 <script setup>
-import { computed, nextTick, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import { useKeyboard } from "@composables/useKeyboard";
 import { useSettingsStore } from "@stores/settings";
 import { theme } from "@stores/theme";
@@ -19,7 +26,13 @@ const settings = useSettingsStore();
 const loading = ref(false);
 const failedImages = ref(new Set());
 const gridRef = ref(null);
+const gridScrollTop = ref(0);
+const gridHeight = ref(0);
+const gridRowHeight = ref(1);
+const gridRowGap = ref(0);
 const GRID_COLUMNS = 4;
+const OVERSCAN_ROWS = 3;
+let resizeObserver = null;
 
 const cameraByCode = {
   hat: "hat",
@@ -68,6 +81,48 @@ const models = computed(() => {
   if (!Number.isFinite(max) || max < start) return [];
   return Array.from({ length: max - start + 1 }, (_, index) => start + index);
 });
+
+const totalRows = computed(() =>
+  Math.ceil(models.value.length / GRID_COLUMNS),
+);
+
+const virtualWindow = computed(() => {
+  const rowHeight = Math.max(1, gridRowHeight.value);
+  const startRow = Math.max(
+    0,
+    Math.floor(gridScrollTop.value / rowHeight) - OVERSCAN_ROWS,
+  );
+  const endRow = Math.min(
+    totalRows.value,
+    Math.ceil((gridScrollTop.value + gridHeight.value) / rowHeight) +
+      OVERSCAN_ROWS,
+  );
+
+  return {
+    startRow,
+    endRow,
+    startIndex: startRow * GRID_COLUMNS,
+    endIndex: Math.min(models.value.length, endRow * GRID_COLUMNS),
+  };
+});
+
+const visibleModels = computed(() =>
+  models.value.slice(
+    virtualWindow.value.startIndex,
+    virtualWindow.value.endIndex,
+  ),
+);
+
+const virtualContentStyle = computed(() => ({
+  height: `${Math.max(
+    0,
+    totalRows.value * gridRowHeight.value - gridRowGap.value,
+  )}px`,
+}));
+
+const virtualItemsStyle = computed(() => ({
+  top: `${virtualWindow.value.startRow * gridRowHeight.value}px`,
+}));
 
 const textureMax = computed(() =>
   Math.max(0, Number(item.value?.texture) || 0),
@@ -135,6 +190,46 @@ const changeTexture = (direction) => {
   selectTexture(next);
 };
 
+const measureGrid = () => {
+  const element = gridRef.value;
+  if (!element) return;
+
+  const styles = window.getComputedStyle(element);
+  const paddingLeft = Number.parseFloat(styles.paddingLeft) || 0;
+  const paddingRight = Number.parseFloat(styles.paddingRight) || 0;
+  const columnGap = Number.parseFloat(styles.columnGap) || 0;
+  const rowGap = Number.parseFloat(styles.rowGap) || 0;
+  const contentWidth = element.clientWidth - paddingLeft - paddingRight;
+  const cellWidth =
+    (contentWidth - columnGap * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+
+  gridHeight.value = element.clientHeight;
+  gridRowGap.value = rowGap;
+  gridRowHeight.value = Math.max(1, cellWidth + rowGap);
+  gridScrollTop.value = element.scrollTop;
+};
+
+const onGridScroll = (event) => {
+  gridScrollTop.value = event.currentTarget.scrollTop;
+};
+
+const scrollModelIntoView = (modelIndex) => {
+  const element = gridRef.value;
+  if (!element || modelIndex < 0) return;
+
+  const row = Math.floor(modelIndex / GRID_COLUMNS);
+  const rowTop = row * gridRowHeight.value;
+  const rowBottom = rowTop + gridRowHeight.value - gridRowGap.value;
+  const viewportTop = element.scrollTop;
+  const viewportBottom = viewportTop + element.clientHeight;
+
+  if (rowTop < viewportTop) element.scrollTop = rowTop;
+  else if (rowBottom > viewportBottom) {
+    element.scrollTop = rowBottom - element.clientHeight;
+  }
+  gridScrollTop.value = element.scrollTop;
+};
+
 const navigateModels = async (offset, event) => {
   event?.preventDefault();
   if (!item.value || loading.value || models.value.length === 0) return;
@@ -149,10 +244,7 @@ const navigateModels = async (offset, event) => {
   if (nextModel === item.value.selected.item) return;
 
   await selectModel(nextModel);
-  await nextTick();
-  gridRef.value
-    ?.querySelector(`[data-model="${nextModel}"]`)
-    ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  scrollModelIntoView(nextIndex);
 };
 
 useKeyboard("ArrowLeft", (event) => navigateModels(-1, event));
@@ -168,6 +260,26 @@ watch(
   },
   { immediate: true },
 );
+
+onMounted(async () => {
+  await nextTick();
+  measureGrid();
+
+  if (typeof ResizeObserver === "function") {
+    resizeObserver = new ResizeObserver(measureGrid);
+    resizeObserver.observe(gridRef.value);
+  } else {
+    window.addEventListener("resize", measureGrid);
+  }
+
+  const selectedIndex = models.value.indexOf(item.value?.selected.item);
+  scrollModelIntoView(selectedIndex);
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  window.removeEventListener("resize", measureGrid);
+});
 </script>
 
 <template>
@@ -185,25 +297,32 @@ watch(
     <div
       ref="gridRef"
       :class="[
-        'min-h-0 flex-1 grid grid-cols-4 auto-rows-max gap-2 overflow-y-auto pr-2',
+        'min-h-0 flex-1 overflow-y-auto pr-2',
         theme.grayscale ? 'scrollbar-custom-grayscale' : 'scrollbar-custom',
       ]"
+      @scroll="onGridScroll"
     >
-      <button
-        v-for="model in models"
-        :key="model"
-        :data-model="model"
-        :disabled="loading"
-        :aria-label="`Modelo ${model}`"
-        :class="[
-          'group relative aspect-square overflow-hidden rounded-md border bg-from/60 transition-all disabled:cursor-wait',
-          item.selected.item === model
-            ? theme.grayscale
-              ? 'border-white ring-2 ring-white'
-              : 'border-main ring-2 ring-main'
-            : 'border-white/10 hover:border-white/40',
-        ]"
-        @click="selectModel(model)"
+      <div class="relative w-full" :style="virtualContentStyle">
+        <div
+          class="absolute inset-x-0 grid grid-cols-4 auto-rows-max gap-2"
+          :style="virtualItemsStyle"
+        >
+          <button
+            v-for="model in visibleModels"
+            :key="model"
+            :data-model="model"
+            :disabled="loading"
+            :aria-label="`Modelo ${model}`"
+            :class="[
+              'group relative aspect-square overflow-hidden rounded-md border bg-from/60 transition-all disabled:cursor-wait',
+              item.selected.item === model
+                ? theme.grayscale
+                  ? 'border-white ring-2 ring-white'
+                  : 'border-main ring-2 ring-main'
+                : 'border-white/10 hover:border-white/40',
+            ]"
+            @click="selectModel(model)"
+          >
       >
         <img
           v-if="
@@ -255,7 +374,9 @@ watch(
         >
           ✓
         </span>
-      </button>
+          </button>
+        </div>
+      </div>
     </div>
 
     <section

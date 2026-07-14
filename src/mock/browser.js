@@ -111,7 +111,7 @@ if (import.meta.env.DEV && isBrowser()) {
   // Ranges de exemplo p/ habilitar os componentes no menu.
   // Shape do Payload de "Open": [selecionados, ranges, bloqueados].
   const ranges = {
-    hat: { min: 0, item: 153, texture: 4 },
+    hat: { min: 0, item: 999, texture: 4 },
     mask: { min: 0, item: 190, texture: 2 },
     glass: { min: 0, item: 34, texture: 0 },
     ear: { min: 0, item: 41, texture: 0 },
