@@ -8,6 +8,7 @@ import fetchNui from "@utils/fetchNui";
 export const useSettingsStore = defineStore("settings", {
   state: () => ({
     display: false,
+    cameraBlocked: false,
     camera: "hat",
     block: [],
     components: [
@@ -180,13 +181,24 @@ export const useSettingsStore = defineStore("settings", {
       this.display = false;
     },
 
-    changeCamera(value) {
-      this.camera = value;
-      fetchNui("Setup", { value });
+    async changeCamera(value) {
+      if (this.cameraBlocked || this.camera === value) return;
+      this.cameraBlocked = true;
+      try {
+        const result = await fetchNui("Setup", { value });
+        if (result !== "Busy") this.camera = value;
+      } catch (error) {
+        console.error("Falha ao trocar câmera", error);
+      } finally {
+        this.cameraBlocked = false;
+      }
     },
 
     rotate(direction) {
-      fetchNui("Rotate", { direction });
+      if (!this.display || this.cameraBlocked) return;
+      fetchNui("Rotate", { direction }).catch((error) => {
+        console.error("Falha ao mover câmera", error);
+      });
     },
 
     handsUp() {

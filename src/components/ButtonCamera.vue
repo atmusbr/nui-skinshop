@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useSettingsStore } from "@stores/settings";
 
 const props = defineProps({
@@ -10,13 +10,17 @@ const props = defineProps({
 });
 
 const route = useRoute();
+const router = useRouter();
 const settings = useSettingsStore();
 const active = computed(() => route.name == props.to);
 </script>
 
 <template>
-  <router-link
-    :to="{ name: to }"
+  <button
+    type="button"
+    :disabled="settings.cameraBlocked"
+    :aria-busy="settings.cameraBlocked"
+    @click="router.push({ name: to })"
     :class="[
       'w-16 h-16 min-w-16 min-h-16 rounded flex items-center justify-center relative transition-colors',
       active
@@ -29,5 +33,5 @@ const active = computed(() => route.name == props.to);
     ]"
   >
     <component :is="active ? fill : line" class="w-9 h-9" />
-  </router-link>
+  </button>
 </template>

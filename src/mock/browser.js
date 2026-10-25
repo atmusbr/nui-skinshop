@@ -38,8 +38,10 @@ if (import.meta.env.DEV && isBrowser()) {
   const callbacks = {
     Theme: () => getTheme(),
     // Câmera/rotação/poses — só confirmam pro client (no-op no browser).
-    Setup: (body) => {
+    Setup: async (body) => {
       console.log("[mock] Setup", body);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await new Promise((resolve) => setTimeout(resolve, 600));
       return {};
     },
     Rotate: (body) => {

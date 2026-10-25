@@ -48,7 +48,7 @@ useNuiEvent("Open", (payload) => {
     }
   }
 
-  settings.changeCamera("hat");
+  settings.camera = "hat";
   router.push({ name: "Head" });
   if (block && typeof block === "object" && block.length > 0) {
     settings.block = block;
